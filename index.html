@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffc72c">
+<title>Prato Garantido</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15120a);--ink:light-dark(#1b1a17,#f5f0e2);--mute:light-dark(#6b665c,#b3ab98);--y:#ffc72c;--yd:light-dark(#fff4d1,#2b2410);--red:#e0412b;--card:light-dark(#fff,#1f1b10);--line:light-dark(#e7e1d3,#3a3320)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:light-dark(#f4f1ea,#0d0b06);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.1}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);display:flex;flex-direction:column}
+.bar{position:sticky;top:0;z-index:2;background:var(--y);color:#1b1a17;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar h2{font-size:21px;font-weight:800}.bar small{font-size:13px}
+.bar .acts{display:flex;gap:6px}
+.chip{min-height:40px;padding:0 12px;border-radius:99px;border:2px solid #1b1a17;background:transparent;color:#1b1a17;font-weight:700;white-space:nowrap}
+.scr{flex:1;padding:16px 16px 28px}
+.tabs{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{min-height:58px;border:0;background:none;font-size:13px;font-weight:600;color:var(--mute);border-top:3px solid transparent}
+.tabs button[aria-current=page]{color:var(--ink);border-top-color:var(--y)}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mute{color:var(--mute);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stat{background:var(--yd);border-radius:12px;padding:10px}.stat b{display:block;font-size:22px;font-weight:800;white-space:nowrap}.stat span{font-size:13px;color:var(--mute)}
+h3{font-size:16px;margin:18px 0 10px}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;border:0;background:#1b1a17;color:var(--y);font-weight:700}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.wide{width:100%}.btn:disabled{opacity:.5}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:none;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#1b1a17}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.t-ativa{background:var(--yd)}.t-servida{background:#ffe1db;color:#9c2414}.t-paga{background:#d7f0e1;color:#14663a}.t-cancelada,.t-expirada{background:var(--line);color:var(--mute)}
+.ticket{position:relative;background:var(--y);color:#1b1a17;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--bg)}
+.ticket::before{left:-8px}.ticket::after{right:-8px}
+.code{font-size:44px;font-weight:800;letter-spacing:.12em;line-height:1;white-space:nowrap}
+.feed div{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.feed time{color:var(--mute);font-size:13px;display:block}
+.pin{font-size:52px;font-weight:800;letter-spacing:.3em;text-align:center;min-height:72px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.pad button{min-height:64px;font-size:26px;font-weight:700;border-radius:14px;border:1.5px solid var(--line);background:var(--bg)}
+.res{border-radius:14px;padding:16px;margin-top:8px}.res.ok{background:#d7f0e1;color:#0f3f24}.res.no{background:#ffe1db;color:#6b1508}
+.res h2{font-size:26px;margin-bottom:6px}
+.res .btn.alt{color:inherit;border-color:currentColor}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1b1a17;color:var(--y);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;z-index:20}
+.toast.on{opacity:1}
+.empty{text-align:center;color:var(--mute);padding:24px 8px}
+.err{color:var(--red);font-size:14px;margin-top:8px;min-height:1em}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
+.ov[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:460px;max-height:88vh;overflow-y:auto;border-radius:20px;padding:20px 18px 18px}
+@media(min-width:600px){.ov{align-items:center}}
+.sheet h2{font-size:24px;margin-bottom:4px}
+.steps{list-style:none;padding:0;margin:16px 0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 48px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--y);color:#1b1a17;font-weight:800;display:grid;place-items:center}
+.steps b{display:block}.steps span{color:var(--mute);font-size:15px}
+.tip{background:var(--yd);border-radius:12px;padding:12px;font-size:15px;margin-bottom:14px}
+.hero{background:var(--y);color:#1b1a17;padding:40px 20px 28px}.hero h1{font-size:38px;font-weight:800}.hero p{margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="empty" style="padding-top:40vh">Carregando…</div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+// ====== CONFIGURAÇÃO: cole aqui os dados do seu projeto Supabase ======
+const SUPABASE_URL = 'https://ixutvxcastpvkosouzoe.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uVj-bcaukc4gIQEn7ZJW3Q_zcKMVt8z';
+// =====================================================================
+
+const $=id=>document.getElementById(id);
+const app=$('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hm=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const dec=v=>v==null?'':Number(v).toFixed(2).replace('.',',');
+const num=t=>{t=String(t).trim().replace(/\s|R\$/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const n=Number(t);return t&&isFinite(n)&&n>=0?n:NaN};
+const dBR=s=>String(s).split('-').reverse().slice(0,2).join('/');
+const REF={cafe:'Café da manhã',almoco:'Almoço'};
+const MODO={local:'Comer no local',retirada:'Retirada'};
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)};
+const errMsg=e=>{const m=(e&&e.message)||String(e);
+  if(/Invalid login/i.test(m))return'E-mail ou senha incorretos.';
+  if(/Email not confirmed/i.test(m))return'Confirme seu e-mail: abra o link que enviamos.';
+  if(/already registered/i.test(m))return'Este e-mail já tem conta. Use "Entrar".';
+  if(/Password should be/i.test(m))return'A senha precisa ter pelo menos 6 caracteres.';
+  if(/fetch|network/i.test(m))return'Sem internet. Tente de novo.';
+  return m};
+
+if(SUPABASE_URL.startsWith('COLE')||!window.supabase){
+  app.innerHTML=`<div class="hero"><h1>Prato Garantido</h1><p>${window.supabase?'Falta configurar: abra o index.html e cole a Project URL e a anon key do Supabase.':'Não foi possível carregar. Verifique a internet.'}</p></div>`;
+  throw new Error('config');
+}
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+// ---------- estado ----------
+let perfil=null,email='',D={pessoas:[],rests:[],senhas:[],avisos:[]};
+let tab='inicio',filt='ativa',gen={ref:'almoco',modo:'local'},lastGen=[],editP=null,editR=null;
+let pin='',check=null,servidas=[],busy=false,canal=null;
+const P=id=>D.pessoas.find(x=>x.id===id)||{nome:'(removido)'};
+const R=id=>D.rests.find(x=>x.id===id)||{nome:'(removido)'};
+const st=s=>s.status==='ativa'&&s.valido_ate<today()?'expirada':s.status;
+const tag=s=>{const k=st(s);return `<span class="tag t-${k}">${k[0].toUpperCase()+k.slice(1)}</span>`};
+
+// ---------- janelas (ajuda e confirmação) ----------
+const ov=$('ov'),sheet=$('sheet');let sheetDone=null;
+function openSheet(html){sheet.innerHTML=html;ov.hidden=false;const b=sheet.querySelector('button');b&&b.focus()}
+function closeSheet(v){ov.hidden=true;if(sheetDone){const f=sheetDone;sheetDone=null;f(v)}}
+ov.addEventListener('click',e=>{if(e.target===ov)closeSheet(false);const b=e.target.closest('[data-sheet]');if(b)closeSheet(b.dataset.sheet==='ok')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeSheet(false)});
+const ask=(titulo,texto,ok)=>new Promise(res=>{sheetDone=res;openSheet(`<h2>${esc(titulo)}</h2><p>${esc(texto)}</p><div class="two"><button class="btn alt" data-sheet="no">Voltar</button><button class="btn" data-sheet="ok">${esc(ok)}</button></div>`)});
+
+const HELP={
+ d:{t:'Como usar: doadora',s:'Você faz tudo sozinha, em poucos minutos por dia.',steps:[
+  ['Cadastre os restaurantes','Na aba Restaurantes, informe o nome, o e-mail do restaurante, o preço combinado do café e do almoço e a chave Pix.'],
+  ['Restaurante cria a conta','Passe o endereço do app para o restaurante. Ele toca em "Criar conta" usando exatamente o e-mail que você cadastrou.'],
+  ['Cadastre a pessoa','Na aba Pessoas, coloque o nome ou apelido e uma dica para o restaurante reconhecer (ex.: boné azul). Peça a permissão dela antes.'],
+  ['Libere as senhas','Na aba Senhas (ou em "Liberar senha" na pessoa), escolha restaurante, café ou almoço, se é para comer no local ou retirar, quantas senhas e até quando valem.'],
+  ['Passe as senhas para a pessoa','Fale os números ou anote num papel. Cada senha tem 4 dígitos e vale uma única refeição.'],
+  ['Receba o aviso','Quando o restaurante confirma que serviu, o aviso chega na hora no Início e o valor entra em "Pagar aos restaurantes".'],
+  ['Pague o restaurante','Toque em "Copiar Pix", pague pelo app do seu banco e depois toque em "Marcar pago".']],
+  tip:'Senhas ativas podem ser canceladas na aba Senhas. Senhas vencidas deixam de valer sozinhas.'},
+ r:{t:'Como usar: restaurante',s:'Leva menos de um minuto por cliente.',steps:[
+  ['Peça a senha','A pessoa vai falar ou mostrar um número de 4 dígitos.'],
+  ['Digite a senha','Use o teclado da tela. A conferência é automática ao digitar o quarto número.'],
+  ['Veja o resultado','Verde: senha válida, com o nome, a dica para reconhecer, a refeição e se é para comer no local ou retirar. Vermelho: senha errada, já usada, vencida ou de outro restaurante. Nesse caso, não sirva.'],
+  ['Sirva e confirme','Entregue o prato combinado e toque em "Confirmar servido". A doadora recebe o aviso na hora.'],
+  ['Receba o pagamento','A doadora paga por Pix o valor combinado. Em "Servidas hoje" você confere tudo o que foi servido.']],
+  tip:'Cada senha só funciona uma vez. Se a pessoa esqueceu a senha, peça que fale com a doadora.'}};
+const help=k=>{const h=HELP[k];openSheet(`<h2>${h.t}</h2><div class="mute">${h.s}</div><ol class="steps">${h.steps.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol><div class="tip">${h.tip}</div><button class="btn wide" data-sheet="ok">Entendi</button>`)};
+
+// ---------- login ----------
+function vLogin(msg=''){
+  app.innerHTML=`<div class="hero"><h1>Prato Garantido</h1><p>Refeições solidárias com senha, pagas direto ao restaurante.</p></div>
+  <div class="scr"><form id="fL" novalidate>
+  <label for="lE">E-mail</label><input id="lE" type="email" autocomplete="email" required value="${esc(email)}">
+  <label for="lS">Senha</label><input id="lS" type="password" autocomplete="current-password" minlength="6" required>
+  <button class="btn wide" style="margin-top:16px" data-act="entrar">Entrar</button>
+  <button class="btn alt wide" style="margin-top:8px" type="button" data-act="criar">Criar conta</button>
+  <button class="btn alt wide" style="margin-top:8px;border:0" type="button" data-act="esqueci">Esqueci a senha</button>
+  <div class="err" id="lErr">${esc(msg)}</div></form></div>`;
+}
+function vNovaSenha(){
+  app.innerHTML=`<div class="hero"><h1>Nova senha</h1></div><div class="scr"><form id="fN">
+  <label for="nS">Digite a nova senha</label><input id="nS" type="password" minlength="6" required autocomplete="new-password">
+  <button class="btn wide" style="margin-top:16px">Salvar senha</button><div class="err" id="nErr"></div></form></div>`;
+}
+async function loginAct(act){
+  const e=$('lE').value.trim(),s=$('lS').value,out=$('lErr');email=e;out.textContent='';
+  if(!e){out.textContent='Digite o e-mail.';return}
+  try{
+    if(act==='esqueci'){const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(error)throw error;out.textContent='Enviamos um link para criar nova senha. Confira seu e-mail.';return}
+    if(s.length<6){out.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+    if(act==='criar'){const{data,error}=await sb.auth.signUp({email:e,password:s,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+      if(!data.session){out.textContent='Conta criada! Abra o e-mail de confirmação que enviamos e depois toque em Entrar.';return}}
+    else{const{error}=await sb.auth.signInWithPassword({email:e,password:s});if(error)throw error}
+  }catch(err){out.textContent=errMsg(err)}
+}
+
+// ---------- perfil ----------
+async function boot(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){perfil=null;vLogin();return}
+  email=session.user.email;
+  const{data,error}=await sb.rpc('meu_perfil');
+  if(error){app.innerHTML=`<div class="scr"><div class="err">${esc(errMsg(error))}</div><button class="btn wide" data-act="boot">Tentar de novo</button></div>`;return}
+  perfil=data;
+  if(perfil.papel==='doadora'){await loadD();listen();renderD()}
+  else if(perfil.papel==='restaurante'){await loadServidas();renderR()}
+  else vNenhum();
+}
+function vNenhum(){
+  app.innerHTML=`<div class="bar"><div><h2>Bem-vindo</h2><small>${esc(email)}</small></div><div class="acts"><button class="chip" data-act="sair">Sair</button></div></div><div class="scr">
+  ${perfil.tem_doadora?`<div class="card"><h3 style="margin-top:0">Conta ainda não liberada</h3><p>Este e-mail ainda não está cadastrado como restaurante parceiro.</p><p class="mute">Peça à doadora para cadastrar o restaurante com o e-mail <b>${esc(email)}</b>. Depois toque em "Atualizar".</p><button class="btn wide" data-act="boot">Atualizar</button></div>`
+  :`<div class="card"><h3 style="margin-top:0">Primeiro acesso</h3><p>Ainda não existe uma doadora no sistema. Se você é a doadora, toque abaixo para assumir o controle do app.</p><button class="btn wide" data-act="reivindicar">Sou a doadora</button></div>`}</div>`;
+}
+
+// ---------- doadora: dados ----------
+async function loadD(){
+  const [a,b,c,d]=await Promise.all([
+    sb.from('pessoas').select('*').order('nome'),
+    sb.from('restaurantes').select('*').order('nome'),
+    sb.from('senhas').select('*').order('criado_em',{ascending:false}).limit(500),
+    sb.from('avisos').select('*').order('id',{ascending:false}).limit(30)]);
+  const e=a.error||b.error||c.error||d.error;if(e){toast(errMsg(e));return}
+  D={pessoas:a.data,rests:b.data,senhas:c.data,avisos:d.data};
+}
+function listen(){
+  if(canal)return;
+  canal=sb.channel('avisos').on('postgres_changes',{event:'INSERT',schema:'public',table:'avisos'},async p=>{
+    toast(p.new.msg);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+    await loadD();renderD();
+  }).subscribe();
+}
+
+function vInicio(){
+  const ativas=D.senhas.filter(s=>st(s)==='ativa').length;
+  const hoje=D.senhas.filter(s=>s.usada_em&&ymd(new Date(s.usada_em))===today()).length;
+  const dev=D.senhas.filter(s=>s.status==='servida');
+  const by=D.rests.map(r=>({r,l:dev.filter(s=>s.restaurante_id===r.id)})).filter(x=>x.l.length);
+  const sum=l=>l.reduce((a,s)=>a+Number(s.valor),0);
+  return `<div class="stats"><div class="stat"><b>${ativas}</b><span>senhas ativas</span></div><div class="stat"><b>${hoje}</b><span>servidas hoje</span></div><div class="stat"><b>${brl(sum(dev))}</b><span>a pagar</span></div></div>
+  <h3>Pagar aos restaurantes</h3>
+  ${by.length?by.map(({r,l})=>`<div class="card"><div class="row"><div><b>${esc(r.nome)}</b><div class="mute">${l.length} refeição(ões) servida(s)</div></div><b style="font-size:20px;white-space:nowrap">${brl(sum(l))}</b></div>
+   <div class="mute" style="margin:8px 0">Pix: ${esc(r.pix)}</div>
+   <div class="two"><button class="btn alt" data-copy="${esc(r.pix)}">Copiar Pix</button><button class="btn" data-pay="${esc(r.id)}">Marcar pago</button></div></div>`).join(''):'<div class="empty">Nada a pagar agora.</div>'}
+  <h3>Avisos</h3><div class="feed">${D.avisos.length?D.avisos.map(n=>`<div>${esc(n.msg)}<time>${hm(n.criado_em)}</time></div>`).join(''):'<div class="empty">Sem avisos ainda.</div>'}</div>`;
+}
+function vSenhas(){
+  const opt=a=>a.map(x=>`<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');
+  const list=D.senhas.filter(s=>filt==='todas'||st(s)===filt);
+  return `<div class="card"><h3 style="margin-top:0">Liberar senhas</h3>
+  ${D.pessoas.length&&D.rests.length?`<form id="fGen">
+  <label for="gP">Para quem</label><select id="gP">${opt(D.pessoas)}</select>
+  <label for="gR">Restaurante</label><select id="gR">${opt(D.rests)}</select>
+  <label>Refeição</label><div class="seg">${Object.keys(REF).map(k=>`<button type="button" data-ref="${k}" aria-pressed="${gen.ref===k}">${REF[k]}</button>`).join('')}</div>
+  <label>Como</label><div class="seg">${Object.keys(MODO).map(k=>`<button type="button" data-modo="${k}" aria-pressed="${gen.modo===k}">${MODO[k]}</button>`).join('')}</div>
+  <div class="two"><div><label for="gQ">Quantas</label><input id="gQ" type="number" min="1" max="10" value="1" inputmode="numeric"></div><div><label for="gV">Vale até</label><input id="gV" type="date" value="${addDays(3)}" min="${today()}"></div></div>
+  <button class="btn wide" style="margin-top:14px">Gerar senhas</button></form>`:'<div class="empty">Cadastre uma pessoa e um restaurante primeiro.</div>'}</div>
+  ${lastGen.length?`<h3>Diga estas senhas à pessoa</h3>${lastGen.map(s=>`<div class="ticket"><div class="row"><span class="code">${esc(s.cod)}</span><span style="text-align:right;font-size:14px"><b>${REF[s.refeicao]}</b><br>até ${dBR(s.valido_ate)}</span></div><div style="font-size:14px;margin-top:6px">${esc(P(s.pessoa_id).nome)} · ${esc(R(s.restaurante_id).nome)} · ${MODO[s.modo]}</div></div>`).join('')}`:''}
+  <h3>Todas as senhas</h3>
+  <div class="seg" style="margin-bottom:10px">${['ativa','servida','paga','todas'].map(k=>`<button data-filt="${k}" aria-pressed="${filt===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+  ${list.length?list.map(s=>`<div class="card"><div class="row"><b class="code" style="font-size:24px">${esc(s.cod)}</b>${tag(s)}</div>
+  <div class="mute">${esc(P(s.pessoa_id).nome)} · ${REF[s.refeicao]} · ${MODO[s.modo]}<br>${esc(R(s.restaurante_id).nome)} · ${brl(s.valor)} · ${s.usada_em?'servida '+hm(s.usada_em):'vale até '+dBR(s.valido_ate)}</div>
+  ${st(s)==='ativa'?`<button class="btn alt wide" style="margin-top:8px" data-cancel="${esc(s.id)}">Cancelar senha</button>`:''}</div>`).join(''):'<div class="empty">Nenhuma senha aqui.</div>'}`;
+}
+function vPessoas(){
+  const e=editP?D.pessoas.find(x=>x.id===editP):null;
+  return `<div class="card"><h3 style="margin-top:0">${e?'Editar pessoa':'Nova pessoa'}</h3><form id="fP">
+  <label for="pN">Nome ou apelido</label><input id="pN" required maxlength="80" autocomplete="off" value="${esc(e?.nome)}">
+  <label for="pO">Como reconhecer (opcional)</label><input id="pO" maxlength="200" placeholder="Ex.: boné azul, atende por Zé" autocomplete="off" value="${esc(e?.nota)}">
+  <button class="btn wide" style="margin-top:14px">${e?'Salvar':'Cadastrar'}</button>${e?'<button type="button" class="btn alt wide" style="margin-top:8px" data-act="cancelEdit">Cancelar edição</button>':''}</form>
+  <p class="mute" style="margin:10px 0 0">Sem foto: a senha é o que identifica. Peça consentimento antes de cadastrar.</p></div>
+  ${D.pessoas.length?D.pessoas.map(p=>{const n=D.senhas.filter(s=>s.pessoa_id===p.id&&s.usada_em).length;return `<div class="card"><div class="row"><b>${esc(p.nome)}</b><span class="mute">${n} refeições</span></div>${p.nota?`<div class="mute">${esc(p.nota)}</div>`:''}
+  <div class="two" style="margin-top:8px"><button class="btn alt" data-editp="${esc(p.id)}">Editar</button><button class="btn" data-give="${esc(p.id)}">Liberar senha</button></div></div>`}).join(''):'<div class="empty">Nenhuma pessoa cadastrada.</div>'}`;
+}
+function vRests(){
+  const e=editR?D.rests.find(x=>x.id===editR):null;
+  return `<div class="card"><h3 style="margin-top:0">${e?'Editar restaurante':'Novo restaurante parceiro'}</h3><form id="fR">
+  <label for="rN">Nome</label><input id="rN" required maxlength="80" autocomplete="off" value="${esc(e?.nome)}">
+  <label for="rE">E-mail do restaurante (login dele no app)</label><input id="rE" type="email" required autocomplete="off" value="${esc(e?.email)}">
+  <div class="two"><div><label for="rC">Café (R$)</label><input id="rC" required inputmode="decimal" placeholder="12,00" autocomplete="off" value="${esc(dec(e?.preco_cafe))}"></div><div><label for="rA">Almoço (R$)</label><input id="rA" required inputmode="decimal" placeholder="22,00" autocomplete="off" value="${esc(dec(e?.preco_almoco))}"></div></div>
+  <label for="rP">Chave Pix</label><input id="rP" required autocomplete="off" value="${esc(e?.pix)}">
+  <button class="btn wide" style="margin-top:14px">${e?'Salvar':'Cadastrar'}</button>${e?'<button type="button" class="btn alt wide" style="margin-top:8px" data-act="cancelEdit">Cancelar edição</button>':''}</form>
+  <p class="mute" style="margin:10px 0 0">Mudar o preço vale só para as próximas senhas.</p></div>
+  ${D.rests.length?D.rests.map(r=>`<div class="card"><b>${esc(r.nome)}</b><div class="mute">${esc(r.email)}<br>Café ${brl(r.preco_cafe)} · Almoço ${brl(r.preco_almoco)}<br>Pix: ${esc(r.pix)}</div><button class="btn alt wide" style="margin-top:8px" data-editr="${esc(r.id)}">Editar</button></div>`).join(''):'<div class="empty">Nenhum restaurante cadastrado.</div>'}`;
+}
+function renderD(){
+  const T={inicio:['Início',vInicio],senhas:['Senhas',vSenhas],pessoas:['Pessoas',vPessoas],rests:['Restaurantes',vRests]};
+  app.innerHTML=`<div class="bar"><div><h2>${T[tab][0]}</h2><small>Painel da doadora</small></div><div class="acts"><button class="chip" data-help="d">? Ajuda</button><button class="chip" data-act="sair">Sair</button></div></div>
+  <div class="scr">${T[tab][1]()}</div>
+  <nav class="tabs">${Object.keys(T).map(k=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${T[k][0]}</button>`).join('')}</nav>`;
+}
+
+// ---------- restaurante ----------
+async function loadServidas(){const{data,error}=await sb.rpc('servidas_hoje');if(!error)servidas=data||[]}
+function renderR(){
+  let res='';
+  if(check){
+    if(check.ok)res=`<div class="res ok"><h2>Senha válida</h2><div style="font-size:20px"><b>${esc(check.nome)}</b></div>${check.nota?`<div>${esc(check.nota)}</div>`:''}<div style="margin:6px 0 12px">${REF[check.refeicao]} · ${MODO[check.modo]} · ${brl(check.valor)}</div><div class="two"><button class="btn alt" data-act="voltar">Voltar</button><button class="btn" data-act="servir" ${busy?'disabled':''}>Confirmar servido</button></div></div>`;
+    else res=`<div class="res no"><h2>${esc(check.titulo)}</h2><div>${esc(check.detalhe)}</div><button class="btn alt wide" style="margin-top:12px" data-act="voltar">Tentar outra</button></div>`;
+  }
+  app.innerHTML=`<div class="bar"><div><h2>${esc(perfil.restaurante)}</h2><small>Conferir senha</small></div><div class="acts"><button class="chip" data-help="r">? Ajuda</button><button class="chip" data-act="sair">Sair</button></div></div>
+  <div class="scr"><h3 style="margin-top:4px">Digite a senha que a pessoa falou</h3>
+  ${check?res:`<div class="pin" aria-live="polite">${busy?'…':(pin+'____').slice(0,4)}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}" aria-label="${k==='⌫'?'Apagar':k}">${k}</button>`).join('')}</div>`}
+  <div class="row"><h3>Servidas hoje</h3><button class="chip" style="border-color:var(--line);color:var(--ink)" data-act="atualizarR">Atualizar</button></div>
+  ${servidas.length?servidas.map(s=>`<div class="card"><div class="row"><b>${esc(s.nome)}</b><span class="tag t-${esc(s.status)}">${s.status==='paga'?'Paga':'A receber'}</span></div><div class="mute">${REF[s.refeicao]} · senha ${esc(s.cod)} · ${hm(s.usada_em)}</div></div>`).join(''):'<div class="empty">Nenhuma refeição servida hoje.</div>'}</div>`;
+}
+async function verify(){
+  busy=true;renderR();
+  const{data,error}=await sb.rpc('conferir_senha',{p_cod:pin});
+  busy=false;check=error?{ok:false,titulo:'Erro',detalhe:errMsg(error)}:data;renderR();
+}
+
+// ---------- cliques ----------
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.help)return help(d.help);
+  if(d.act==='entrar'||d.act==='criar'||d.act==='esqueci'){e.preventDefault();return loginAct(d.act)}
+  if(d.act==='sair'){if(await ask('Sair da conta?','Você precisará entrar de novo com e-mail e senha.','Sair')){if(canal){sb.removeChannel(canal);canal=null}await sb.auth.signOut()}return}
+  if(d.act==='boot')return boot();
+  if(d.act==='reivindicar'){const{data,error}=await sb.rpc('reivindicar_doadora');if(error)return toast(errMsg(error));if(!data)return toast('Já existe uma doadora.');return boot()}
+  if(d.act==='cancelEdit'){editP=editR=null;return renderD()}
+  if(d.tab){tab=d.tab;if(tab!=='senhas')lastGen=[];editP=editR=null;renderD();scrollTo(0,0);return}
+  if(d.ref||d.modo){if(d.ref)gen.ref=d.ref;else gen.modo=d.modo;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(d.filt){filt=d.filt;return renderD()}
+  if(d.editp){editP=d.editp;renderD();scrollTo(0,0);return}
+  if(d.editr){editR=d.editr;renderD();scrollTo(0,0);return}
+  if(d.give){tab='senhas';renderD();$('gP').value=d.give;scrollTo(0,0);return}
+  if(d.copy){try{await navigator.clipboard.writeText(d.copy);toast('Chave Pix copiada')}catch(x){toast('Copie: '+d.copy)}return}
+  if(d.cancel){const s=D.senhas.find(x=>x.id===d.cancel);if(!await ask('Cancelar senha '+s.cod+'?','Ela deixa de valer no restaurante. Não dá para desfazer.','Cancelar senha'))return;
+    const{error}=await sb.from('senhas').update({status:'cancelada'}).eq('id',s.id).eq('status','ativa');if(error)return toast(errMsg(error));await loadD();renderD();return toast('Senha cancelada')}
+  if(d.pay){const r=R(d.pay),l=D.senhas.filter(s=>s.status==='servida'&&s.restaurante_id===d.pay),t=l.reduce((a,s)=>a+Number(s.valor),0);
+    if(!await ask('Já pagou '+brl(t)+'?','Marque só depois de fazer o Pix para '+r.nome+'. As '+l.length+' refeição(ões) ficam como pagas.','Sim, já paguei'))return;
+    const{error}=await sb.rpc('marcar_pago',{p_restaurante:d.pay});if(error)return toast(errMsg(error));await loadD();renderD();return toast('Pagamento registrado')}
+  // restaurante
+  if(d.k!==undefined&&!busy){const k=d.k;if(k==='⌫')pin=pin.slice(0,-1);else if(k==='OK'){if(pin.length===4)return verify()}else if(pin.length<4){pin+=k;if(pin.length===4)return verify()}return renderR()}
+  if(d.act==='voltar'){check=null;pin='';return renderR()}
+  if(d.act==='atualizarR'){await loadServidas();return renderR()}
+  if(d.act==='servir'&&!busy){busy=true;renderR();const{data,error}=await sb.rpc('confirmar_servido',{p_cod:check.cod});busy=false;
+    if(error||!data.ok){check=error?{ok:false,titulo:'Erro',detalhe:errMsg(error)}:data;return renderR()}
+    check=null;pin='';await loadServidas();renderR();toast('Servido! A doadora foi avisada.')}
+});
+
+app.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,v=id=>$(id).value.trim();
+  if(f.id==='fL')return loginAct('entrar');
+  if(f.id==='fN'){const{error}=await sb.auth.updateUser({password:$('nS').value});if(error){$('nErr').textContent=errMsg(error);return}recovering=false;history.replaceState(null,'',location.pathname);toast('Senha alterada');return boot()}
+  const btn=f.querySelector('button:not([type=button])');if(btn)btn.disabled=true;
+  try{
+    if(f.id==='fGen'){
+      const{data,error}=await sb.rpc('gerar_senhas',{p_pessoa:v('gP'),p_restaurante:v('gR'),p_refeicao:gen.ref,p_modo:gen.modo,p_qtd:Math.min(10,Math.max(1,parseInt(v('gQ'))||1)),p_validade:v('gV')||addDays(3)});
+      if(error)throw error;lastGen=data;await loadD();renderD();toast(data.length+' senha(s) gerada(s)');
+      const t=document.querySelector('.ticket');t&&t.scrollIntoView({block:'center'});
+    }else if(f.id==='fP'){
+      const row={nome:v('pN'),nota:v('pO')||null};if(!row.nome)throw new Error('Digite o nome.');
+      const{error}=editP?await sb.from('pessoas').update(row).eq('id',editP):await sb.from('pessoas').insert(row);
+      if(error)throw error;toast(editP?'Pessoa atualizada':'Pessoa cadastrada');editP=null;await loadD();renderD();
+    }else if(f.id==='fR'){
+      const row={nome:v('rN'),email:v('rE').toLowerCase(),preco_cafe:num(v('rC')),preco_almoco:num(v('rA')),pix:v('rP')};
+      if(!row.nome||!row.email||!row.pix||isNaN(row.preco_cafe)||isNaN(row.preco_almoco))throw new Error('Preencha todos os campos.');
+      const{error}=editR?await sb.from('restaurantes').update(row).eq('id',editR):await sb.from('restaurantes').insert(row);
+      if(error)throw /duplicate|unique/i.test(error.message)?new Error('Já existe um restaurante com este e-mail.'):error;
+      toast(editR?'Restaurante atualizado':'Restaurante cadastrado');editR=null;await loadD();renderD();
+    }
+  }catch(err){toast(errMsg(err));if(btn)btn.disabled=false}
+});
+
+let recovering=/type=recovery/.test(location.hash);
+sb.auth.onAuthStateChange((ev)=>{
+  if(ev==='PASSWORD_RECOVERY'){recovering=true;vNovaSenha();return}
+  if(ev==='SIGNED_OUT'){perfil=null;servidas=[];check=null;pin='';tab='inicio';vLogin();return}
+  if(ev==='SIGNED_IN'&&!perfil&&!recovering)setTimeout(boot,0);
+});
+if(recovering)vNovaSenha();else boot();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
