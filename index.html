@@ -82,6 +82,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border-r
 // ====== CONFIGURAÇÃO: cole aqui os dados do seu projeto Supabase ======
 const SUPABASE_URL = 'https://ixutvxcastpvkosouzoe.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uVj-bcaukc4gIQEn7ZJW3Q_zcKMVt8z';
+const VAPID_PUBLIC = 'BPKkTgUUQuhkk8z1KcTj5-yutSbysvGJAbFN0MEers_z0bXucN10m8lcoMuyCuAb7uP4gqqfMQFEUQh0rtMnCo0';
 // =====================================================================
 
 const $=id=>document.getElementById(id);
@@ -136,7 +137,7 @@ const HELP={
   ['Cadastre a pessoa','Na aba Pessoas, coloque o nome ou apelido e uma dica para o restaurante reconhecer (ex.: boné azul). Peça a permissão dela antes.'],
   ['Libere as senhas','Na aba Senhas (ou em "Liberar senha" na pessoa), escolha restaurante, café ou almoço, se é para comer no local ou retirar, quantas senhas e até quando valem.'],
   ['Passe as senhas para a pessoa','Fale os números ou anote num papel. Cada senha tem 4 dígitos e vale uma única refeição.'],
-  ['Receba o aviso','Quando o restaurante confirma que serviu, o aviso chega na hora no Início e o valor entra em "Pagar aos restaurantes".'],
+  ['Ative os alertas','No Início, toque em "Ativar alertas" e permita as notificações (uma vez em cada celular). Quando o restaurante confirmar um prato, o celular avisa mesmo com o app fechado, e o valor entra em "Pagar aos restaurantes".'],
   ['Pague o restaurante','Toque em "Copiar Pix", pague pelo app do seu banco e depois toque em "Marcar pago".']],
   tip:'Senhas ativas podem ser canceladas na aba Senhas. Senhas vencidas deixam de valer sozinhas.'},
  r:{t:'Como usar: restaurante',s:'Leva menos de um minuto por cliente.',steps:[
@@ -184,7 +185,7 @@ async function boot(){
   const{data,error}=await sb.rpc('meu_perfil');
   if(error){app.innerHTML=`<div class="scr"><div class="err">${esc(errMsg(error))}</div><button class="btn wide" data-act="boot">Tentar de novo</button></div>`;return}
   perfil=data;
-  if(perfil.papel==='doadora'){await loadD();listen();renderD()}
+  if(perfil.papel==='doadora'){await loadD();listen();renderD();pushCheck().then(renderD)}
   else if(perfil.papel==='restaurante'){await loadServidas();renderR()}
   else vNenhum();
 }
@@ -192,6 +193,41 @@ function vNenhum(){
   app.innerHTML=`<div class="bar"><div><h2>Bem-vindo</h2><small>${esc(email)}</small></div><div class="acts"><button class="chip" data-act="sair">Sair</button></div></div><div class="scr">
   ${perfil.tem_doadora?`<div class="card"><h3 style="margin-top:0">Conta ainda não liberada</h3><p>Este e-mail ainda não está cadastrado como restaurante parceiro.</p><p class="mute">Peça à doadora para cadastrar o restaurante com o e-mail <b>${esc(email)}</b>. Depois toque em "Atualizar".</p><button class="btn wide" data-act="boot">Atualizar</button></div>`
   :`<div class="card"><h3 style="margin-top:0">Primeiro acesso</h3><p>Ainda não existe uma doadora no sistema. Se você é a doadora, toque abaixo para assumir o controle do app.</p><button class="btn wide" data-act="reivindicar">Sou a doadora</button></div>`}</div>`;
+}
+
+
+// ---------- alertas (notificações) ----------
+let pushInfo='?';
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushCheck(){
+  if(!pushOk()){pushInfo='unsup';return}
+  if(Notification.permission==='denied'){pushInfo='denied';return}
+  try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+    if(sub){pushInfo='on';await saveSub(sub)}else pushInfo='off'}catch(e){pushInfo='off'}
+}
+async function saveSub(sub){const j=sub.toJSON();const{error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});if(error)throw error}
+async function pushOn(){
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){pushInfo=perm==='denied'?'denied':'off';renderD();return toast('Permissão de notificação não concedida.')}
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID_PUBLIC)});
+    await saveSub(sub);pushInfo='on';renderD();toast('Alertas ativados neste celular');
+  }catch(e){toast('Não foi possível ativar: '+errMsg(e))}
+}
+async function pushOff(){
+  try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+    if(sub){await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}
+    pushInfo='off';renderD();toast('Alertas desativados neste celular')}catch(e){toast(errMsg(e))}
+}
+function vAlerta(){
+  const box=(t,b)=>`<div class="card" style="background:var(--yd);border-color:var(--y)"><b>${t}</b><div class="mute" style="margin:4px 0 ${b?'10px':'0'}">${b?b[0]:''}</div>${b?b[1]:''}</div>`;
+  if(pushInfo==='on')return `<div class="card"><div class="row"><b>🔔 Alertas ativados neste celular</b></div><div class="two" style="margin-top:10px"><button class="btn alt" data-act="pushTest">Testar alerta</button><button class="btn alt" data-act="pushOff">Desativar</button></div></div>`;
+  if(pushInfo==='off')return box('🔔 Receber alerta quando um prato for servido',['O celular avisa mesmo com o app fechado, para você fazer o Pix.','<button class="btn wide" data-act="pushOn">Ativar alertas</button>']);
+  if(pushInfo==='denied')return box('🔕 Alertas bloqueados neste celular',['Nas configurações do navegador, permita notificações para este site e abra o app de novo.','']);
+  if(pushInfo==='unsup')return box('🔕 Este navegador não recebe alertas',['No iPhone, adicione o app à Tela de Início e abra por lá. No Android, use o Chrome.','']);
+  return '';
 }
 
 // ---------- doadora: dados ----------
@@ -218,7 +254,7 @@ function vInicio(){
   const dev=D.senhas.filter(s=>s.status==='servida');
   const by=D.rests.map(r=>({r,l:dev.filter(s=>s.restaurante_id===r.id)})).filter(x=>x.l.length);
   const sum=l=>l.reduce((a,s)=>a+Number(s.valor),0);
-  return `<div class="stats"><div class="stat"><b>${ativas}</b><span>senhas ativas</span></div><div class="stat"><b>${hoje}</b><span>servidas hoje</span></div><div class="stat"><b>${brl(sum(dev))}</b><span>a pagar</span></div></div>
+  return `${vAlerta()}<div class="stats"><div class="stat"><b>${ativas}</b><span>senhas ativas</span></div><div class="stat"><b>${hoje}</b><span>servidas hoje</span></div><div class="stat"><b>${brl(sum(dev))}</b><span>a pagar</span></div></div>
   <h3>Pagar aos restaurantes</h3>
   ${by.length?by.map(({r,l})=>`<div class="card"><div class="row"><div><b>${esc(r.nome)}</b><div class="mute">${l.length} refeição(ões) servida(s)</div></div><b style="font-size:20px;white-space:nowrap">${brl(sum(l))}</b></div>
    <div class="mute" style="margin:8px 0">Pix: ${esc(r.pix)}</div>
@@ -317,6 +353,9 @@ app.addEventListener('click',async e=>{
   if(d.k!==undefined&&!busy){const k=d.k;if(k==='⌫')pin=pin.slice(0,-1);else if(k==='OK'){if(pin.length===4)return verify()}else if(pin.length<4){pin+=k;if(pin.length===4)return verify()}return renderR()}
   if(d.act==='voltar'){check=null;pin='';return renderR()}
   if(d.act==='atualizarR'){await loadServidas();return renderR()}
+  if(d.act==='pushOn')return pushOn();
+  if(d.act==='pushOff')return pushOff();
+  if(d.act==='pushTest'){const{data,error}=await sb.rpc('testar_alerta');if(error)return toast(errMsg(error));return toast(data?'Alerta enviado. Deve chegar em alguns segundos.':'Nenhum celular cadastrado para alertas.')}
   if(d.act==='servir'&&!busy){busy=true;renderR();const{data,error}=await sb.rpc('confirmar_servido',{p_cod:check.cod});busy=false;
     if(error||!data.ok){check=error?{ok:false,titulo:'Erro',detalhe:errMsg(error)}:data;return renderR()}
     check=null;pin='';await loadServidas();renderR();toast('Servido! A doadora foi avisada.')}
@@ -353,6 +392,9 @@ sb.auth.onAuthStateChange((ev)=>{
   if(ev==='SIGNED_IN'&&!perfil&&!recovering)setTimeout(boot,0);
 });
 if(recovering)vNovaSenha();else boot();
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!perfil)return;
+  if(perfil.papel==='doadora'&&tab==='inicio'){await loadD();renderD()}
+  else if(perfil.papel==='restaurante'&&!check&&!pin){await loadServidas();renderR()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
