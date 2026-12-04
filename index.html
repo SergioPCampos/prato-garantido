@@ -196,6 +196,22 @@ function vNenhum(){
 }
 
 
+
+// ---------- som exclusivo (campainha de restaurante) ----------
+let actx=null;
+function unlockAudio(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+function campainha(){
+  try{unlockAudio();if(!actx)return;const t0=actx.currentTime+.03;
+    [[0,1318.5],[.22,1568],[.62,1318.5],[.84,1568]].forEach(([dt,f])=>{
+      [[1,.5],[2.76,.18],[5.4,.07]].forEach(([m,g])=>{
+        const o=actx.createOscillator(),v=actx.createGain();o.type='sine';o.frequency.value=f*m;
+        v.gain.setValueAtTime(0,t0+dt);v.gain.linearRampToValueAtTime(g*.7,t0+dt+.006);
+        v.gain.exponentialRampToValueAtTime(.0001,t0+dt+1.1/m);
+        o.connect(v);v.connect(actx.destination);o.start(t0+dt);o.stop(t0+dt+1.2)})})
+  }catch(e){}
+}
+
 // ---------- alertas (notificações) ----------
 let pushInfo='?';
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -223,7 +239,7 @@ async function pushOff(){
 }
 function vAlerta(){
   const box=(t,b)=>`<div class="card" style="background:var(--yd);border-color:var(--y)"><b>${t}</b><div class="mute" style="margin:4px 0 ${b?'10px':'0'}">${b?b[0]:''}</div>${b?b[1]:''}</div>`;
-  if(pushInfo==='on')return `<div class="card"><div class="row"><b>🔔 Alertas ativados neste celular</b></div><div class="two" style="margin-top:10px"><button class="btn alt" data-act="pushTest">Testar alerta</button><button class="btn alt" data-act="pushOff">Desativar</button></div></div>`;
+  if(pushInfo==='on')return `<div class="card"><div class="row"><b>🔔 Alertas ativados neste celular</b></div><div class="two" style="margin-top:10px"><button class="btn alt" data-act="pushTest">Testar alerta</button><button class="btn alt" data-act="pushOff">Desativar</button></div><button class="btn alt wide" style="margin-top:8px" data-act="som">🔔 Ouvir o som do app</button></div>`;
   if(pushInfo==='off')return box('🔔 Receber alerta quando um prato for servido',['O celular avisa mesmo com o app fechado, para você fazer o Pix.','<button class="btn wide" data-act="pushOn">Ativar alertas</button>']);
   if(pushInfo==='denied')return box('🔕 Alertas bloqueados neste celular',['Nas configurações do navegador, permita notificações para este site e abra o app de novo.','']);
   if(pushInfo==='unsup')return box('🔕 Este navegador não recebe alertas',['No iPhone, adicione o app à Tela de Início e abra por lá. No Android, use o Chrome.','']);
@@ -243,7 +259,7 @@ async function loadD(){
 function listen(){
   if(canal)return;
   canal=sb.channel('avisos').on('postgres_changes',{event:'INSERT',schema:'public',table:'avisos'},async p=>{
-    toast(p.new.msg);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+    toast(p.new.msg);if(document.visibilityState==='visible'&&!/^Você pagou/.test(p.new.msg))campainha();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
     await loadD();renderD();
   }).subscribe();
 }
@@ -353,6 +369,7 @@ app.addEventListener('click',async e=>{
   if(d.k!==undefined&&!busy){const k=d.k;if(k==='⌫')pin=pin.slice(0,-1);else if(k==='OK'){if(pin.length===4)return verify()}else if(pin.length<4){pin+=k;if(pin.length===4)return verify()}return renderR()}
   if(d.act==='voltar'){check=null;pin='';return renderR()}
   if(d.act==='atualizarR'){await loadServidas();return renderR()}
+  if(d.act==='som')return campainha();
   if(d.act==='pushOn')return pushOn();
   if(d.act==='pushOff')return pushOff();
   if(d.act==='pushTest'){const{data,error}=await sb.rpc('testar_alerta');if(error)return toast(errMsg(error));return toast(data?'Alerta enviado. Deve chegar em alguns segundos.':'Nenhum celular cadastrado para alertas.')}
